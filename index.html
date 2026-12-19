@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>100 Dildə — Səni çox isdəyirəm, həqiqətimm</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020004;
+      color: #fff5f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .hover-card {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -125%) scale(0.95);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      background: rgba(14, 4, 12, 0.9);
+      border: 1px solid rgba(255, 95, 135, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 46, 99, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 11px;
+      padding: 7px 13px;
+      text-align: center;
+      max-width: min(290px, 84vw);
+    }
+
+    .hover-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -125%) scale(1);
+    }
+
+    .hover-card .lang {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ff85a8;
+      margin-bottom: 2px;
+    }
+
+    .hover-card .phrase {
+      font-size: 13.5px;
+      color: #fff;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heartCanvas" aria-label="100 dildə sözlərdən yaranan 3D ürək animasiyası"></canvas>
+
+  <div id="hoverCard" class="hover-card">
+    <div id="hoverLang" class="lang"></div>
+    <div id="hoverPhrase" class="phrase"></div>
+  </div>
+
+  <script>
+    const PHRASES = [
+      { lang: "Azərbaycan", text: "Səni çox isdəyirəm, həqiqətimm" },
+      { lang: "Türk", text: "Seni çok istiyorum, gerçeğim" },
+      { lang: "İngilis", text: "I love you so much, my truth" },
+      { lang: "Rus", text: "Я так сильно тебя люблю, моя истина" },
+      { lang: "Fransız", text: "Je t'aime tellement, ma vérité" },
+      { lang: "İspan", text: "Te quiero mucho, mi verdad" },
+      { lang: "İtalyan", text: "Ti amo tanto, mia verità" },
+      { lang: "Alman", text: "Ich liebe dich so sehr, meine Wahrheit" },
+      { lang: "Portuqal", text: "Eu te amo muito, minha verdade" },
+      { lang: "Ərəb", text: "أحبك كثيراً يا حقيقتي" },
+      { lang: "Fars", text: "خیلی دوستت دارم حقیقت من" },
+      { lang: "Çin (Sadə)", text: "我非常爱你，我的真理" },
+      { lang: "Yapon", text: "とても愛している、私の真実" },
+      { lang: "Koreya", text: "정말 사랑해, 나의 진실" },
+      { lang: "Hind", text: "मैं तुमसे बहुत प्यार करता हूँ, मेरे सच" },
+      { lang: "Yunan", text: "Σ' αγαπώ τόσο πολύ, αλήθεια μου" },
+      { lang: "Ukrayna", text: "Я так сильно тебе люблю, моя істино" },
+      { lang: "Polşa", text: "Tak bardzo cię kocham, moja prawdo" },
+      { lang: "Holland", text: "Ik hou zoveel van je, mijn waarheid" },
+      { lang: "İsveç", text: "Jag älskar dig så mycket, min sanning" },
+      { lang: "Norveç", text: "Jeg elsker deg så høyt, min sannhet" },
+      { lang: "Danimarka", text: "Jeg elsker dig så meget, min sandhed" },
+      { lang: "Fin", text: "Rakastan sinua niin paljon, totuuteni" },
+      { lang: "Çex", text: "Moc tě miluji, má pravdo" },
+      { lang: "Slovak", text: "Veľmi ťa ľúbim, moja pravda" },
+      { lang: "Macar", text: "Nagyon szeretlek, igazságom" },
+      { lang: "Rumın", text: "Te iubesc atât de mult, adevărul meu" },
+      { lang: "Bolqar", text: "Обичам те толкова много, моя истино" },
+      { lang: "Serb", text: "Много те волим, истино моја" },
+      { lang: "Xorvat", text: "Jako te volim, moja istino" },
+      { lang: "Bosniya", text: "Mnogo te volim, istino moja" },
+      { lang: "Sloven", text: "Zelo te ljubim, moja resnica" },
+      { lang: "Gürcü", text: "ძალიან მიყვარხარ, ჩემო სიმართლევ" },
+      { lang: "Qazax", text: "Сені қатты жақсы көремін, ақиқатым" },
+      { lang: "Özbək", text: "Seni juda yaxshi ko'raman, haqiqatim" },
+      { lang: "Türkmən", text: "Seni örän söýýärin, hakykatym" },
+      { lang: "Qırğız", text: "Сени абдан жакшы көрөм, чындыгым" },
+      { lang: "Uyğur", text: "سېنى ناھايىتى ياخشى كۆرىمەن، ھەقىقىتىم" },
+      { lang: "Tatar", text: "Сине бик яратам, хакыйкатем" },
+      { lang: "Başqırd", text: "Һине бик яратам, хәҡиҡәтем" },
+      { lang: "İvrit", text: "אני אוהב אותך כל כך, האמת שלי" },
+      { lang: "Urdu", text: "میں تم سے بہت محبت کرتا ہوں، میری حقیقت" },
+      { lang: "Benqal", text: "আমি তোমাকে খুব ভালোবাসি, আমার সত্য" },
+      { lang: "Pəncab", text: "ਮੈਂ ਤੈਨੂੰ ਬਹੁਤ ਪਿਆਰ ਕਰਦਾ ਹਾਂ, ਮੇਰੇ ਸੱਚ" },
+      { lang: "Tamil", text: "உன்னை மிகவும் நேசிக்கிறேன், என் உண்மையே" },
+      { lang: "Teluqu", text: "నేను నిన్ను చాలా ప్రేమిస్తున్నాను, నా నిజమా" },
+      { lang: "Malayalam", text: "ഞാൻ നിന്നെ ഒരുപാട് സ്നേഹിക്കുന്നു, എന്റെ സത്യം" },
+      { lang: "Marathi", text: "मी तुझ्यावर खूप प्रेम करतो, माझ्या सत्या" },
+      { lang: "Qucarati", text: "હું તને ખૂબ પ્રેમ કરું છું, મારા સત્ય" },
+      { lang: "Tay", text: "ฉันรักเธอมาก ความจริงของฉัน" },
+      { lang: "Vyetnam", text: "Anh yêu em rất nhiều, chân lý của anh" },
+      { lang: "İndoneziya", text: "Aku sangat mencintaimu, kebenaranku" },
+      { lang: "Malay", text: "Aku sangat mencintaimu, kebenaranku" },
+      { lang: "Taqaloq", text: "Mahal na mahal kita, aking katotohanan" },
+      { lang: "Suahili", text: "Nakupenda sana, ukweli wangu" },
+      { lang: "Amhar", text: "በጣም እወድሃለሁ እውነቴ" },
+      { lang: "Yoruba", text: "Mo nifẹ rẹ pupọ, otitọ mi" },
+      { lang: "İqbo", text: "Ahụrụ m gị n'anya nke ukwuu, eziokwu m" },
+      { lang: "Hausa", text: "Ina son ka sosai, gaskiyata" },
+      { lang: "Zulu", text: "Ngiyakuthanda kakhulu, qiniso lami" },
+      { lang: "Xhosa", text: "Ndiyakuthanda kakhulu, nyaniso yam" },
+      { lang: "Somali", text: "Aad ayaan kuu jecelahay, runtayda" },
+      { lang: "Malaqasi", text: "Tiako be ianao, fahamarinako" },
+      { lang: "Afrikaans", text: "Ek het jou so baie lief, my waarheid" },
+      { lang: "İsland", text: "Ég elska þig svo mikið, sannleikurinn minn" },
+      { lang: "İrland", text: "Tá grá mór agam duit, mo fhírinne" },
+      { lang: "Uels", text: "Rwy'n dy garu di gymaint, fy ngwirionedd" },
+      { lang: "Şotland", text: "Tha gaol mòr agam ort, m' fhìrinn" },
+      { lang: "Katalan", text: "T'estimo molt, la meva veritat" },
+      { lang: "Bask", text: "Asko maite zaitut, nire egia" },
+      { lang: "Qalisiya", text: "Quérote moito, a miña verdade" },
+      { lang: "Malta", text: "Inħobbok ħafna, verità tiegħi" },
+      { lang: "Alban", text: "Të dua shumë, e vërteta ime" },
+      { lang: "Makedon", text: "Многу те сакам, моја вистино" },
+      { lang: "Eston", text: "Ma armastan sind nii väga, mu tõde" },
+      { lang: "Latış", text: "Es tevi tik ļoti mīlu, mana patiesība" },
+      { lang: "Litva", text: "Labai tave myliu, mano tiesa" },
+      { lang: "Belarus", text: "Я вельмі цябе кахаю, мая праўда" },
+      { lang: "Kürd (Kurmancî)", text: "Ez pir ji te hez dikim, rastiya min" },
+      { lang: "Kürd (Soranî)", text: "زۆرم خۆش دەوێی ڕاستییەکەم" },
+      { lang: "Monqol", text: "Би чамд маш их хайртай, миний үнэн" },
+      { lang: "Nepal", text: "म तिमीलाई धेरै माया गर्छु, मेरो सत्य" },
+      { lang: "Sinhal", text: "මම ඔයාට ගොඩක් ආදරෙයි, මගේ සත්‍යය" },
+      { lang: "Birma", text: "မင်းကို အရမ်းချစ်တယ် ငါ့အမှန်တရား" },
+      { lang: "Kxmer", text: "បងស្រឡាញ់អូនខ្លាំងណាស់ ការពិតរបស់បង" },
+      { lang: "Lao", text: "ຂ້ອຍຮັກເຈົ້າຫຼາຍ ຄວາມຈິງຂອງຂ້ອຍ" },
+      { lang: "Puştu", text: "زه له تا سره ډیره مینه لرم زما حقیقته" },
+      { lang: "Tacik", text: "Туро хеле дӯст медорам, ҳақиқати ман" },
+      { lang: "Maori", text: "E aroha nui ana ahau ki a koe, taku pono" },
+      { lang: "Samoa", text: "Ou te alofa tele ia te oe, lo'u moni" },
+      { lang: "Havay", text: "Aloha nui wau iā ʻoe, koʻu ʻoiaʻiʻo" },
+      { lang: "Keçua", text: "Anchatam munayki, chiqaqniy" },
+      { lang: "Quarani", text: "Rohayhueterei, che añetegua" },
+      { lang: "Esperanto", text: "Mi tre amas vin, mia vero" },
+      { lang: "Latın", text: "Te valde amo, veritas mea" },
+      { lang: "Haiti kreol", text: "Mwen renmen ou anpil, verite mwen" },
+      { lang: "Yava", text: "Aku tresna banget marang kowe, kasunyatanku" },
+      { lang: "Sunda", text: "Abdi bogoh pisan ka anjeun, kanyataan abdi" },
+      { lang: "Fris", text: "Ik hâld safolle fan dy, myn wierheid" },
+      { lang: "Sebuano", text: "Gihigugma tika pag-ayo, akong kamatuoran" }
+    ];
+
+    const COLORS = ["#ff2e63", "#ff5c8a", "#ff8fab", "#ffc2d1", "#fff0f5", "#ff7aa2"];
+
+    const canvas = document.getElementById("heartCanvas");
+    const ctx = canvas.getContext("2d");
+    const hoverCard = document.getElementById("hoverCard");
+    const hoverLang = document.getElementById("hoverLang");
+    const hoverPhrase = document.getElementById("hoverPhrase");
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let centerX = width / 2;
+    let centerY = height / 2;
+    let scaleUnit = 1;
+    let focalLength = 760;
+
+    let rotY = 0;
+    let rotX = -0.14;
+    let targetRotX = -0.14;
+    let isDragging = false;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let velY = 0.0048;
+
+    let animFrameId = null;
+    let startTime = performance.now();
+    let pointer = { x: -9999, y: -9999, active: false };
+    let projectedWords = [];
+
+    let wordParticles = [];
+    let shellDots = [];
+    let stars = [];
+    let sparkles = [];
+
+    // Classic parametric 3D heart volume surface
+    // Generates points distributed cleanly across the full sculpted 3D heart shell
+    function heart3DPoint(u, v) {
+      const baseX = 16 * Math.pow(Math.sin(u), 3);
+      const baseY = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
+      // v in [-PI/2, PI/2] gives front/back 3D curvature
+      const ringScale = Math.cos(v);
+      const z = Math.sin(v) * 9.8 * (0.42 + 0.58 * Math.pow(Math.abs(Math.sin(u)), 0.7));
+      return {
+        x: baseX * ringScale,
+        y: baseY * ringScale,
+        z: z
+      };
+    }
+
+    // Rotate point in 3D space (Y then X)
+    function rotate3D(x, y, z, angleY, angleX) {
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      const cosX = Math.cos(angleX);
+      const sinX = Math.sin(angleX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function project3D(x, y, z) {
+      const perspective = focalLength / (focalLength + z);
+      return {
+        sx: centerX + x * perspective,
+        sy: centerY + y * perspective,
+        p: perspective,
+        z: z
+      };
+    }
+
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function initStars() {
+      stars = [];
+      const count = Math.min(130, Math.floor((width * height) / 8500));
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.45 + 0.25,
+          a: Math.random() * 0.6 + 0.14,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function initShellDots() {
+      shellDots = [];
+      const total = 520;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < total; i++) {
+        const yNorm = 1 - (i / (total - 1)) * 2; // 1 to -1
+        const v = Math.asin(Math.max(-0.98, Math.min(0.98, yNorm)));
+        const u = (goldenAngle * i) % (Math.PI * 2);
+        const pt = heart3DPoint(u, v);
+        shellDots.push({
+          bx: pt.x,
+          by: pt.y,
+          bz: pt.z,
+          sx: (Math.random() - 0.5) * 90,
+          sy: (Math.random() - 0.5) * 90,
+          sz: (Math.random() - 0.5) * 90,
+          size: 0.9 + Math.random() * 1.5,
+          color: COLORS[i % COLORS.length],
+          phase: Math.random() * Math.PI * 2,
+          delay: Math.random() * 1.4
+        });
+      }
+    }
+
+    function initWordParticles() {
+      wordParticles = [];
+      // Place 100 phrases smoothly across the 3D heart surface shell
+      // Using layered latitude rings (front, equator, back) for unmistakable 3D volume
+      const ringDefs = [
+        { v: 0.0,   count: 26 },
+        { v: 0.44,  count: 18 },
+        { v: -0.44, count: 18 },
+        { v: 0.82,  count: 12 },
+        { v: -0.82, count: 12 },
+        { v: 1.12,  count: 7  },
+        { v: -1.12, count: 7  }
+      ];
+
+      let idx = 0;
+      for (let r = 0; r < ringDefs.length; r++) {
+        const ring = ringDefs[r];
+        const phaseOffset = r * 0.24;
+        for (let i = 0; i < ring.count && idx < PHRASES.length; i++, idx++) {
+          const u = (i / ring.count) * Math.PI * 2 + phaseOffset;
+          const pt = heart3DPoint(u, ring.v);
+
+          // Random wide 3D starting position
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const dist = 42 + Math.random() * 34;
+
+          wordParticles.push({
+            idx: idx,
+            lang: PHRASES[idx].lang,
+            text: PHRASES[idx].text,
+            bx: pt.x,
+            by: pt.y,
+            bz: pt.z,
+            startX: Math.sin(phi) * Math.cos(theta) * dist,
+            startY: Math.sin(phi) * Math.sin(theta) * dist,
+            startZ: Math.cos(phi) * dist,
+            x: 0,
+            y: 0,
+            z: 0,
+            color: COLORS[idx % COLORS.length],
+            delay: (idx / PHRASES.length) * 1.65,
+            driftPhase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+
+    function replayConvergence() {
+      startTime = performance.now();
+      for (let i = 0; i < wordParticles.length; i++) {
+        const p = wordParticles[i];
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const dist = 44 + Math.random() * 34;
+        p.startX = Math.sin(phi) * Math.cos(theta) * dist;
+        p.startY = Math.sin(phi) * Math.sin(theta) * dist;
+        p.startZ = Math.cos(phi) * dist;
+      }
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      centerX = width / 2;
+      centerY = height / 2;
+      const minDim = Math.min(width * 0.88, height * 0.82);
+      scaleUnit = minDim / 39;
+      focalLength = Math.max(520, minDim * 1.65);
+
+      if (wordParticles.length === 0) {
+        initWordParticles();
+        initShellDots();
+        initStars();
+      }
+    }
+
+    function spawnBurst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 0.9 + Math.random() * 3.2;
+        sparkles.push({
+          x,
+          y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 0.5,
+          r: Math.random() * 2.4 + 0.9,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.018,
+          color: COLORS[i % COLORS.length]
+        });
+      }
+    }
+
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+
+      // Pure black deep background with soft crimson core aura
+      ctx.fillStyle = "#020004";
+      ctx.fillRect(0, 0, width, height);
+
+      const bgGrad = ctx.createRadialGradient(
+        centerX, centerY, scaleUnit * 1.5,
+        centerX, centerY, Math.max(width, height) * 0.58
+      );
+      bgGrad.addColorStop(0, "rgba(96, 10, 42, 0.42)");
+      bgGrad.addColorStop(0.5, "rgba(22, 4, 18, 0.22)");
+      bgGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle background stars
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const a = s.a * (0.55 + 0.45 * Math.sin(elapsed * 1.6 + s.phase));
+        ctx.fillStyle = `rgba(255, 224, 238, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Smooth 3D rotation
+      if (!isDragging) {
+        rotY += velY;
+        velY += (0.0046 - velY) * 0.025;
+        rotX += (targetRotX - rotX) * 0.04;
+      }
+
+      // Double-pulse heartbeat rhythm
+      const beatPeriod = 1.48;
+      const beatPhase = (elapsed % beatPeriod) / beatPeriod;
+      const pulse1 = Math.exp(-Math.pow((beatPhase - 0.12) * 14, 2));
+      const pulse2 = 0.55 * Math.exp(-Math.pow((beatPhase - 0.28) * 16, 2));
+      const formedGlobal = Math.min(1, Math.max(0, (elapsed - 1.1) / 2.2));
+      const beat = 1 + (pulse1 + pulse2) * 0.065 * formedGlobal;
+
+      // Render glowing 3D heart surface dust particles (gives rich sculptural volume)
+      for (let i = 0; i < shellDots.length; i++) {
+        const d = shellDots[i];
+        const tLocal = Math.max(0, Math.min(1, (elapsed - d.delay) / 2.2));
+        const e = easeOutQuart(tLocal);
+        const mx = d.sx + (d.bx - d.sx) * e;
+        const my = d.sy + (d.by - d.sy) * e;
+        const mz = d.sz + (d.bz - d.sz) * e;
+
+        const r3 = rotate3D(mx * scaleUnit * beat, my * scaleUnit * beat, mz * scaleUnit * beat, rotY, rotX);
+        const proj = project3D(r3.x, r3.y, r3.z);
+        if (proj.p <= 0) continue;
+
+        const depthAlpha = Math.max(0.08, Math.min(0.75, (proj.p - 0.62) * 1.15));
+        const twinkle = 0.72 + 0.28 * Math.sin(elapsed * 2.4 + d.phase);
+        ctx.fillStyle = d.color;
+        ctx.globalAlpha = depthAlpha * twinkle * (0.3 + e * 0.7);
+        ctx.beginPath();
+        ctx.arc(proj.sx, proj.sy, Math.max(0.6, d.size * proj.p), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Compute & depth-sort all 100 3D words (back-to-front)
+      projectedWords = [];
+      for (let i = 0; i < wordParticles.length; i++) {
+        const p = wordParticles[i];
+        const tLocal = Math.max(0, Math.min(1, (elapsed - p.delay) / 2.5));
+        const e = easeOutQuart(tLocal);
+
+        // Gentle spiral swirl while converging into the 3D heart
+        const swirl = (1 - e) * 1.6;
+        const curX = p.startX + (p.bx - p.startX) * e;
+        const curY = p.startY + (p.by - p.startY) * e;
+        const curZ = p.startZ + (p.bz - p.startZ) * e;
+
+        const cosS = Math.cos(swirl);
+        const sinS = Math.sin(swirl);
+        const sx0 = curX * cosS - curZ * sinS;
+        const sz0 = curX * sinS + curZ * cosS;
+
+        const drift = Math.sin(elapsed * 1.2 + p.driftPhase) * 0.22;
+        const r3 = rotate3D(
+          sx0 * scaleUnit * beat,
+          (curY + drift) * scaleUnit * beat,
+          sz0 * scaleUnit * beat,
+          rotY,
+          rotX
+        );
+        const proj = project3D(r3.x, r3.y, r3.z);
+
+        projectedWords.push({
+          particle: p,
+          sx: proj.sx,
+          sy: proj.sy,
+          z: proj.z,
+          p: proj.p,
+          progress: e
+        });
+      }
+
+      // Draw far words first, near words last
+      projectedWords.sort((a, b) => b.z - a.z);
+
+      let hovered = null;
+      let minHoverDist = 36;
+
+      for (let i = 0; i < projectedWords.length; i++) {
+        const item = projectedWords[i];
+        const p = item.particle;
+        if (item.p <= 0) continue;
+
+        // Back-to-front depth cue
+        const depthNorm = Math.max(0, Math.min(1, (item.p - 0.68) / 0.52));
+        const alpha = (0.18 + depthNorm * 0.82) * (0.2 + item.progress * 0.8);
+        const fontSize = Math.max(8.5, Math.min(15.5, scaleUnit * 0.66 * item.p));
+
+        if (pointer.active && item.progress > 0.6) {
+          const dist = Math.hypot(item.sx - pointer.x, item.sy - pointer.y);
+          if (dist < minHoverDist) {
+            minHoverDist = dist;
+            hovered = item;
+          }
+        }
+
+        const isHovered = hovered && hovered.particle.idx === p.idx;
+
+        ctx.save();
+        ctx.translate(item.sx, item.sy);
+        ctx.font = `${isHovered ? 700 : (depthNorm > 0.55 ? 600 : 400)} ${isHovered ? fontSize + 3.5 : fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.globalAlpha = isHovered ? 1 : alpha;
+        ctx.fillStyle = isHovered ? "#ffffff" : p.color;
+        ctx.shadowColor = isHovered ? "#ff2e63" : p.color;
+        ctx.shadowBlur = isHovered ? 18 : (depthNorm > 0.5 ? 10 : 4);
+        ctx.fillText(p.text, 0, 0);
+        ctx.restore();
+      }
+
+      // Glowing centerpiece inside the 3D heart core
+      if (formedGlobal > 0.25) {
+        const titleAlpha = Math.min(1, (formedGlobal - 0.25) / 0.75);
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.scale(beat, beat);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.globalAlpha = titleAlpha * 0.96;
+
+        const mainSize = Math.max(16, Math.min(30, scaleUnit * 1.55));
+        ctx.font = `700 ${mainSize}px Georgia, "Times New Roman", serif`;
+        ctx.shadowColor = "#ff2e63";
+        ctx.shadowBlur = 26;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("Səni çox isdəyirəm", 0, -mainSize * 0.56);
+        ctx.fillStyle = "#ff8fab";
+        ctx.fillText("həqiqətimm", 0, mainSize * 0.56);
+        ctx.restore();
+      }
+
+      // Hover tooltip
+      if (hovered && pointer.active && !isDragging) {
+        hoverLang.textContent = `#${hovered.particle.idx + 1} · ${hovered.particle.lang} dili`;
+        hoverPhrase.textContent = hovered.particle.text;
+        hoverCard.style.left = Math.max(90, Math.min(width - 90, hovered.sx)) + "px";
+        hoverCard.style.top = Math.max(66, hovered.sy) + "px";
+        hoverCard.classList.add("visible");
+      } else {
+        hoverCard.classList.remove("visible");
+      }
+
+      // Sparkles burst
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.025;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.color;
+        ctx.shadowColor = sp.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      animFrameId = requestAnimationFrame(render);
+    }
+
+    // Pointer / Touch drag to rotate the 3D heart freely
+    canvas.addEventListener("pointerdown", e => {
+      isDragging = true;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      velY = 0;
+      spawnBurst(e.clientX, e.clientY, 12);
+    });
+
+    window.addEventListener("pointermove", e => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      if (isDragging) {
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        rotY += dx * 0.008;
+        rotX = Math.max(-0.9, Math.min(0.9, rotX + dy * 0.006));
+        targetRotX = rotX;
+        velY = dx * 0.0009;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      pointer.active = false;
+      hoverCard.classList.remove("visible");
+    });
+
+    // Double-click / double-tap replays the 3D convergence
+    canvas.addEventListener("dblclick", () => {
+      replayConvergence();
+    });
+
+    window.addEventListener("resize", resize);
+
+    resize();
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(render);
+  </script>
+</body>
+</html>
